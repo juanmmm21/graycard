@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>graycard · parches</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; }
+  main { max-width: 34rem; margin: 0 auto; padding: 12vh 1.5rem 3rem; }
+  h1 { font-size: 2.5rem; font-weight: 650; letter-spacing: -.03em; margin: 0 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  ol { margin: 0 0 2rem; padding-left: 1.2rem; }
+  li { margin-bottom: .5rem; }
+  button { font: inherit; font-weight: 600; padding: .8rem 1.3rem; border-radius: 999px;
+    border: 2px solid #111; background: #fff; color: #111; cursor: pointer; margin: 0 .5rem .5rem 0; }
+  button.main { background: #111; color: #fff; }
+  button:focus-visible { outline: 3px solid #7a9b00; outline-offset: 2px; }
+  kbd { font: inherit; font-weight: 600; }
+  #notice { color: #b3261e; font-weight: 600; }
+  #stage { position: fixed; inset: 0; cursor: none; }
+  #aim { position: absolute; inset: 0; margin: auto; width: 34vh; height: 34vh;
+    border: 3px solid #000; border-radius: 50%; }
+  #aim::before, #aim::after { content: ""; position: absolute; background: #000; }
+  #aim::before { left: 50%; top: 42%; width: 3px; height: 16%; margin-left: -1.5px; }
+  #aim::after { top: 50%; left: 42%; height: 3px; width: 16%; margin-top: -1.5px; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 5vh; text-align: center; color: #000; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="menu">
+  <h1>Parches</h1>
+  <p id="notice" role="status" hidden></p>
+  <ol>
+    <li>Apunta el iPhone al círculo, de frente y a medio metro. Luz de la habitación apagada.</li>
+    <li>Con <strong>Blanco fijo</strong> se ajusta la exposición y se mide la repetición y la linealidad.</li>
+    <li>En <strong>Secuencia</strong>, pulsa <kbd>espacio</kbd> aquí y «Empezar» en el iPhone a la vez. Dura unos cinco minutos y medio.</li>
+  </ol>
+  <button class="main" id="sequence-button">Secuencia</button>
+  <button id="white-button">Blanco fijo</button>
+  <p><kbd>Esc</kbd> vuelve aquí.</p>
+</main>
+<div id="stage" hidden>
+  <div id="aim"></div>
+  <div id="hint"></div>
+</div>
+<script type="application/json" id="sequence">
+{
+  "lead_seconds": 10,
+  "slot_seconds": 6,
+  "patches": [
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [0, 0, 0], "role": "black"},
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [160, 160, 160], "role": "fit"},
+    {"rgb": [160, 0, 0], "role": "fit"},
+    {"rgb": [0, 160, 0], "role": "fit"},
+    {"rgb": [0, 0, 160], "role": "fit"},
+    {"rgb": [204, 102, 77], "role": "control"},
+    {"rgb": [32, 32, 32], "role": "fit"},
+    {"rgb": [32, 0, 0], "role": "fit"},
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [0, 32, 0], "role": "fit"},
+    {"rgb": [0, 0, 32], "role": "fit"},
+    {"rgb": [77, 153, 204], "role": "control"},
+    {"rgb": [224, 224, 224], "role": "fit"},
+    {"rgb": [224, 0, 0], "role": "fit"},
+    {"rgb": [255, 255, 0], "role": "fit"},
+    {"rgb": [0, 224, 0], "role": "fit"},
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [0, 0, 224], "role": "fit"},
+    {"rgb": [128, 179, 51], "role": "control"},
+    {"rgb": [96, 96, 96], "role": "fit"},
+    {"rgb": [96, 0, 0], "role": "fit"},
+    {"rgb": [0, 96, 0], "role": "fit"},
+    {"rgb": [0, 0, 96], "role": "fit"},
+    {"rgb": [115, 115, 115], "role": "control"},
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [255, 0, 0], "role": "fit"},
+    {"rgb": [0, 255, 255], "role": "fit"},
+    {"rgb": [0, 255, 0], "role": "fit"},
+    {"rgb": [0, 0, 255], "role": "fit"},
+    {"rgb": [230, 179, 140], "role": "control"},
+    {"rgb": [128, 128, 128], "role": "fit"},
+    {"rgb": [128, 0, 0], "role": "fit"},
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [0, 128, 0], "role": "fit"},
+    {"rgb": [0, 0, 128], "role": "fit"},
+    {"rgb": [51, 51, 89], "role": "control"},
+    {"rgb": [192, 192, 192], "role": "fit"},
+    {"rgb": [255, 0, 255], "role": "fit"},
+    {"rgb": [192, 0, 0], "role": "fit"},
+    {"rgb": [0, 192, 0], "role": "fit"},
+    {"rgb": [255, 255, 255], "role": "white"},
+    {"rgb": [0, 0, 192], "role": "fit"},
+    {"rgb": [179, 77, 153], "role": "control"},
+    {"rgb": [64, 64, 64], "role": "fit"},
+    {"rgb": [64, 0, 0], "role": "fit"},
+    {"rgb": [0, 64, 0], "role": "fit"},
+    {"rgb": [0, 0, 64], "role": "fit"},
+    {"rgb": [204, 204, 204], "role": "control"},
+    {"rgb": [0, 0, 0], "role": "black"},
+    {"rgb": [255, 255, 255], "role": "white"}
+  ]
+}
+</script>
+<script>
+"use strict";
+const { lead_seconds: lead, slot_seconds: slot, patches } =
+  JSON.parse(document.getElementById("sequence").textContent);
+const [menu, stage, aim, hint, notice] =
+  ["menu", "stage", "aim", "hint", "notice"].map((id) => document.getElementById(id));
+
+let mode = "menu"; // menu, white, aiming, running
+let startedAt = 0;
+let wakeLock = null;
+
+const paint = ([r, g, b]) => { stage.style.background = `rgb(${r} ${g} ${b})`; };
+
+function say(text) {
+  notice.textContent = text;
+  notice.hidden = !text;
+}
+
+async function open(next) {
+  say("");
+  try {
+    await document.documentElement.requestFullscreen();
+  } catch (error) {
+    say(`No he podido ponerme a pantalla completa: ${error.message}`);
+    return;
+  }
+  try {
+    // Sin esto la pantalla se apaga a mitad de la secuencia, que nadie toca nada en cinco minutos.
+    wakeLock = await navigator.wakeLock.request("screen");
+  } catch (error) {
+    console.warn("wake lock:", error);
+  }
+  mode = next;
+  menu.hidden = true;
+  stage.hidden = false;
+  aim.hidden = false;
+  hint.textContent = next === "aiming"
+    ? "Espacio: empezar, a la vez que en el iPhone"
+    : "Espacio: quitar o poner el círculo";
+  paint([255, 255, 255]);
+}
+
+function close(message) {
+  mode = "menu";
+  stage.hidden = true;
+  menu.hidden = false;
+  say(message);
+  wakeLock?.release();
+  wakeLock = null;
+  if (document.fullscreenElement) document.exitFullscreen();
+}
+
+function tick(now) {
+  if (mode !== "running") return;
+  // Se calcula desde el inicio y no sumando pasos: así un retraso no se arrastra al resto.
+  const elapsed = (now - startedAt) / 1000 - lead;
+  if (elapsed >= 0) {
+    const index = Math.floor(elapsed / slot);
+    if (index >= patches.length) {
+      close("Secuencia terminada.");
+      return;
+    }
+    paint(patches[index].rgb);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("sequence-button").onclick = () => open("aiming");
+document.getElementById("white-button").onclick = () => open("white");
+document.addEventListener("keydown", (event) => {
+  if (event.code !== "Space" || event.repeat || mode === "menu") return;
+  event.preventDefault();
+  if (mode === "white") {
+    aim.hidden = !aim.hidden;
+    hint.textContent = "";
+  } else if (mode === "aiming") {
+    mode = "running";
+    aim.hidden = true;
+    hint.textContent = "";
+    startedAt = performance.now();
+    requestAnimationFrame(tick);
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement || mode === "menu") return;
+  close(mode === "running" ? "Secuencia cortada: hay que repetirla entera." : "");
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && mode === "running") close("Secuencia cortada: hay que repetirla entera.");
+});
+</script>
+</body>
+</html>
