@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/gc-color", "crates/gc-icc", "lab"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["juanmmm21"]
+repository = "https://github.com/juanmmm21/graycard"
+publish = false
+
+[workspace.dependencies]
+thiserror = "2"
+serde_json = "1.0.157"
+clap = { version = "4.6.10", features = ["derive"] }
+gc-color = { path = "crates/gc-color" }
+gc-icc = { path = "crates/gc-icc" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
