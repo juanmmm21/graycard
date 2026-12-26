@@ -21,7 +21,7 @@ This is a feasibility experiment, not a calibration tool. It reports how consist
  └────────────────────┘
 ```
 
-1. **Measure.** The app locks focus at infinity, so the pixel grid blurs away instead of causing moiré, and uses exposures that last a whole number of 60 Hz refreshes. It subtracts the black level each photo declares and keeps only averages; no image leaves the phone.
+1. **Measure.** The app locks focus at infinity, so the pixel grid blurs away instead of causing moiré, uses the same aperture every time on phones that can change it, and picks exposures that last a whole number of 60 Hz refreshes. It subtracts the black level each photo declares and keeps only averages; no image leaves the phone.
 2. **Learn the camera.** The MacBook shows known sRGB colors. Fitting them gives a 3×3 matrix from what this phone sees to CIE XYZ, along with its error on colors left out of the fit.
 3. **Model each screen.** A black level, one curve per channel and a 3×3 matrix. Repeated whites cancel drift as the panel warms up.
 4. **Check before correcting.** Control patches that never took part in the fit are compared with the prediction. If the screen does not behave like the model, graycard refuses to correct it.
