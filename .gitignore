@@ -1,0 +1,40 @@
+# Compilación de Cargo
+/target/
+**/*.rs.bk
+*.pdb
+
+# Xcode (el proyecto lo genera XcodeGen)
+*.xcodeproj/
+build/
+DerivedData/
+xcuserdata/
+ios/Local.xcconfig
+ios/Graycard/Info.plist
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Python
+__pycache__/
+
+# Medidas de las pantallas de casa: datos personales, no del repo
+/lab/data/
+
+# Configuración de editor / SO
+.vscode/
+.idea/
+.DS_Store
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Archivos de contexto para el asistente de IA (nunca se suben al repo)
+AGENTS.md
+CLAUDE.md
+START_HERE.md
+
+# Notas internas de handoff (nunca en git)
+PROGRESS.md
