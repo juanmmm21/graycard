@@ -1,0 +1,2 @@
+GRAYCARD_BUNDLE_ID = io.github.juanmmm21.graycard
+#include? "Local.xcconfig"
