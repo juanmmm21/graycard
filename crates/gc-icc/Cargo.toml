@@ -1,0 +1,16 @@
+[package]
+name = "gc-icc"
+description = "Read and write matrix ICC display profiles with video card gamma curves"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+gc-color.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
