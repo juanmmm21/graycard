@@ -21,6 +21,7 @@ actor CameraService {
     nonisolated let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
     private var device: AVCaptureDevice?
+    private var reader: PhotoReader?
 
     func start() async throws {
         guard device == nil else { return }
@@ -78,7 +79,10 @@ actor CameraService {
         let settings = AVCapturePhotoSettings(rawPixelFormatType: format)
         settings.photoQualityPrioritization = .speed
 
+        // Apple pide guardar el delegado hasta que acaba la foto: la salida no lo retiene.
         let reader = PhotoReader()
+        self.reader = reader
+        defer { self.reader = nil }
         let (statistics, levels) = try await reader.capture(with: output, settings: settings)
         return RawSample(
             statistics: statistics, levels: levels, duration: device.exposureDuration.seconds,
