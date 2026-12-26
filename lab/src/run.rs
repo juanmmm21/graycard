@@ -21,6 +21,7 @@ struct Frame {
     role: Role,
     duration: f64,
     iso: f64,
+    aperture: f64,
     signal: [f64; 3],
     /// Mayor dispersión relativa entre los píxeles de un canal: el moaré la dispara.
     texture: f64,
@@ -46,11 +47,16 @@ pub struct Run {
     pub screen: String,
     pub placement: u32,
     pub test: String,
+    /// Número f de todas sus fotos.
+    pub aperture: f64,
     pub shots: Vec<Shot>,
 }
 
 /// Fracción de píxeles saturados a partir de la cual una foto no vale.
 const CLIPPED_LIMIT: f64 = 0.001;
+
+/// Diferencia relativa de número f que ya no es un redondeo.
+const APERTURE_TOLERANCE: f64 = 0.001;
 
 impl Run {
     /// # Errors
@@ -100,12 +106,33 @@ impl Run {
         let Some((screen, placement, test)) = identity else {
             return Err(LabError::Unusable("the file has no measurements".into()));
         };
+        let aperture = frames[0].aperture;
+        if frames.iter().any(|f| differs(f.aperture, aperture)) {
+            return Err(LabError::Unusable(format!(
+                "{screen}: the lens aperture changed between photos"
+            )));
+        }
         Ok(Self {
             screen,
             placement,
             test,
+            aperture,
             shots: average(&frames)?,
         })
+    }
+
+    /// Con otra apertura llega otra cantidad de luz, y el número f no la da con exactitud.
+    ///
+    /// # Errors
+    /// Si las dos tomas no se hicieron con la misma apertura.
+    pub fn check_same_aperture(&self, other: &Self) -> Result<(), LabError> {
+        if differs(self.aperture, other.aperture) {
+            return Err(LabError::Unusable(format!(
+                "{} was measured at f/{:.2} and {} at f/{:.2}: they cannot be compared",
+                self.screen, self.aperture, other.screen, other.aperture
+            )));
+        }
+        Ok(())
     }
 
     /// Parches de la toma con ese papel.
@@ -120,6 +147,10 @@ impl Run {
             .map(|shot| shot.texture)
             .fold(0.0, f64::max)
     }
+}
+
+fn differs(a: f64, b: f64) -> bool {
+    (a / b - 1.0).abs() > APERTURE_TOLERANCE
 }
 
 struct Row<'a> {
@@ -164,6 +195,10 @@ impl Row<'_> {
         if duration <= 0.0 || iso <= 0.0 {
             return Err(self.problem("the exposure must be positive"));
         }
+        let aperture = self.number("aperture")?;
+        if aperture <= 0.0 {
+            return Err(self.problem("the aperture must be positive"));
+        }
         let mut texture: f64 = 0.0;
         for channel in ["r", "g1", "g2", "b"] {
             let mean = self.number(channel)?;
@@ -182,6 +217,7 @@ impl Row<'_> {
             role,
             duration,
             iso,
+            aperture,
             signal: [
                 self.number("r")?,
                 f64::midpoint(self.number("g1")?, self.number("g2")?),

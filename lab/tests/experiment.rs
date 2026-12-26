@@ -13,7 +13,7 @@ use gc_lab::analysis::{
 const SEQUENCE: &str = include_str!("../patches/sequence.json");
 const PAGE: &str = include_str!("../patches/index.html");
 
-const HEADER: &str = "screen,placement,test,slot,patch_r,patch_g,patch_b,role,frame,duration_s,iso,r,g1,g2,b,sd_r,sd_g1,sd_g2,sd_b,clipped\n";
+const HEADER: &str = "screen,placement,test,slot,patch_r,patch_g,patch_b,role,frame,duration_s,iso,aperture,r,g1,g2,b,sd_r,sd_g1,sd_g2,sd_b,clipped\n";
 const SENSOR: Mat3 = Mat3([[0.60, 0.25, 0.03], [0.22, 1.05, 0.12], [0.02, 0.28, 0.70]]);
 const COOL: Mat3 = Mat3([[0.40, 0.33, 0.22], [0.21, 0.68, 0.085], [0.02, 0.10, 1.15]]);
 const WARM: Mat3 = Mat3([[0.50, 0.38, 0.17], [0.26, 0.78, 0.07], [0.02, 0.11, 0.85]]);
@@ -42,7 +42,7 @@ fn csv(name: &str, late: usize, light: impl Fn([f64; 3]) -> [f64; 3]) -> String 
             // Una milésima de diferencia entre fotos, para que haya ruido que estimar.
             let [r, g, b] = seen.map(|v| 0.5 * v * (1.0 + 0.001 * (f64::from(frame) - 1.0)));
             out += &format!(
-                "{name},1,color,{slot},{pr},{pg},{pb},{role},{frame},0.05,50,{r},{g},{g},{b},0,0,0,0,0\n"
+                "{name},1,color,{slot},{pr},{pg},{pb},{role},{frame},0.05,50,2.8,{r},{g},{g},{b},0,0,0,0,0\n"
             );
         }
     }
@@ -119,7 +119,7 @@ fn whites(placement: u32, tint: [f64; 3]) -> Run {
             let wobble = 1.0 + 0.0005 * f64::from((slot + frame) % 3);
             let [r, g, b] = seen.map(|v| 0.5 * v * wobble);
             out += &format!(
-                "asus,{placement},repeat,{slot},255,255,255,white,{frame},0.05,50,{r},{g},{g},{b},0,0,0,0,0\n"
+                "asus,{placement},repeat,{slot},255,255,255,white,{frame},0.05,50,2.8,{r},{g},{g},{b},0,0,0,0,0\n"
             );
         }
     }
@@ -155,7 +155,7 @@ fn a_sensor_that_bends_fails_linearity() {
             let s = signal * (1.0 - bend * signal);
             for frame in 0..3 {
                 out += &format!(
-                    "asus,1,linearity,{slot},255,255,255,white,{frame},{duration},50,{s},{s},{s},{s},0,0,0,0,0\n"
+                    "asus,1,linearity,{slot},255,255,255,white,{frame},{duration},50,2.8,{s},{s},{s},{s},0,0,0,0,0\n"
                 );
             }
         }
@@ -175,6 +175,22 @@ fn bad_files_say_what_is_wrong() {
     assert!(problem("").contains("empty"));
     assert!(problem(HEADER).contains("no measurements"));
     assert!(problem("screen,placement\nasus,1\n").contains("missing column test"));
-    let row = "asus,1,repeat,0,255,255,255,white,0,0.05,50,0.5,0.5,0.5,0.5,0,0,0,0,0.2\n";
+    let row = "asus,1,repeat,0,255,255,255,white,0,0.05,50,2.8,0.5,0.5,0.5,0.5,0,0,0,0,0.2\n";
     assert!(problem(&format!("{HEADER}{row}")).contains("overexposed"));
+}
+
+#[test]
+fn a_different_aperture_is_not_mistaken_for_a_different_light() {
+    let text = csv("asus", 0, panel(COOL, 2.2));
+    let wide = Run::parse(&text.replace(",50,2.8,", ",50,1.48,")).unwrap();
+    let run = Run::parse(&text).unwrap();
+    assert!(run.check_same_aperture(&run).is_ok());
+    let error = run.check_same_aperture(&wide).unwrap_err().to_string();
+    assert!(
+        error.contains("f/2.80") && error.contains("f/1.48"),
+        "{error}"
+    );
+
+    let moved = Run::parse(&text.replacen(",50,2.8,", ",50,1.48,", 1)).unwrap_err();
+    assert!(moved.to_string().contains("aperture changed"), "{moved}");
 }

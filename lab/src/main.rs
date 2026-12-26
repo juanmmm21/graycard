@@ -70,15 +70,15 @@ fn main() -> ExitCode {
 fn run(command: &Command) -> Result<(), LabError> {
     match command {
         Command::Reference { reference } => {
-            load_camera(reference)?;
+            load_reference(reference)?;
         }
         Command::Repeat { reference, runs } => {
-            let camera = load_camera(reference)?;
+            let reference = load_reference(reference)?;
             let runs = runs
                 .iter()
-                .map(|p| load(p))
+                .map(|p| reference.load(p))
                 .collect::<Result<Vec<_>, _>>()?;
-            show_repeatability(&repeatability(&camera, &runs)?);
+            show_repeatability(&repeatability(&reference.camera, &runs)?);
         }
         Command::Linearity { run } => show_linearity(&load(run)?)?,
         Command::Compare {
@@ -86,8 +86,11 @@ fn run(command: &Command) -> Result<(), LabError> {
             first,
             second,
         } => {
-            let camera = load_camera(reference)?;
-            let (first, second) = (load_screen(&camera, first)?, load_screen(&camera, second)?);
+            let reference = load_reference(reference)?;
+            let (first, second) = (
+                load_screen(&reference, first)?,
+                load_screen(&reference, second)?,
+            );
             println!("\ngray   dE2000");
             let grays = compare_grays(&first, &second);
             for gray in &grays {
@@ -107,10 +110,10 @@ fn run(command: &Command) -> Result<(), LabError> {
             out,
             runs,
         } => {
-            let camera = load_camera(reference)?;
+            let reference = load_reference(reference)?;
             let screens = runs
                 .iter()
-                .map(|p| load_screen(&camera, p))
+                .map(|p| load_screen(&reference, p))
                 .collect::<Result<Vec<_>, _>>()?;
             write_profiles(&screens, out)?;
         }
@@ -130,7 +133,22 @@ fn load(path: &Path) -> Result<Run, LabError> {
     Ok(run)
 }
 
-fn load_camera(path: &Path) -> Result<CameraMatrix, LabError> {
+/// La toma del patrón y la matriz que sale de ella.
+struct Reference {
+    run: Run,
+    camera: CameraMatrix,
+}
+
+impl Reference {
+    /// Una toma que se puede comparar con el patrón.
+    fn load(&self, path: &Path) -> Result<Run, LabError> {
+        let run = load(path)?;
+        self.run.check_same_aperture(&run)?;
+        Ok(run)
+    }
+}
+
+fn load_reference(path: &Path) -> Result<Reference, LabError> {
     let run = load(path)?;
     let camera = camera_from_reference(&run)?;
     println!(
@@ -139,11 +157,11 @@ fn load_camera(path: &Path) -> Result<CameraMatrix, LabError> {
         camera.mean_error(),
         camera.max_error()
     );
-    Ok(camera)
+    Ok(Reference { run, camera })
 }
 
-fn load_screen(camera: &CameraMatrix, path: &Path) -> Result<Screen, LabError> {
-    let measured = screen(camera, &load(path)?)?;
+fn load_screen(reference: &Reference, path: &Path) -> Result<Screen, LabError> {
+    let measured = screen(&reference.camera, &reference.load(path)?)?;
     let verdict = match measured.report.verdict() {
         Verdict::Fits => "fits the model",
         Verdict::DoesNotFit => "DOES NOT fit the model",
