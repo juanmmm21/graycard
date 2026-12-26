@@ -31,6 +31,10 @@ struct MeasureView: View {
             VStack(alignment: .leading, spacing: 24) {
                 viewfinder
                 identity
+                // Encima de los botones: debajo queda fuera de la pantalla y no se ve.
+                if let message = model.message {
+                    Text(message).font(.callout.weight(.medium))
+                }
                 VStack(spacing: 10) {
                     ActionButton(
                         title: "Ajustar exposición", detail: exposureDetail, filled: model.exposure == nil,
@@ -43,9 +47,6 @@ struct MeasureView: View {
                     }
                 }
                 .disabled(model.phase != .ready)
-                if let message = model.message {
-                    Text(message).font(.callout.weight(.medium))
-                }
                 if !model.files.isEmpty {
                     results
                 }
