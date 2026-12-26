@@ -100,6 +100,12 @@ final class ExposureTests: XCTestCase {
         XCTAssertEqual(settle(from: 4, perRefresh: 1.5).1, .tooBright)
         XCTAssertEqual(settle(from: 4, perRefresh: 0.0005).1, .tooDark)
     }
+
+    func testTheApertureStaysInsideTheLens() {
+        XCTAssertEqual(Aperture.within(1.48...4), 2.8)
+        XCTAssertEqual(Aperture.within(1.5...2), 2)
+        XCTAssertEqual(Aperture.within(3.2...8), 3.2)
+    }
 }
 
 final class PlanTests: XCTestCase {
@@ -142,7 +148,7 @@ final class CSVTests: XCTestCase {
             step: Plan.steps(
                 for: .repetition,
                 sequence: PatchSequence(leadSeconds: 1, slotSeconds: 1, patches: []))[0],
-            frame: 2, time: 5.5, duration: 0.05, iso: 50, lensPosition: 1,
+            frame: 2, time: 5.5, duration: 0.05, iso: 50, lensPosition: 1, aperture: 2.8,
             levels: SensorLevels(black: [528], white: 4095)!,
             statistics: RawStatistics(
                 red: channel, green1: channel, green2: channel, blue: channel, clipped: 0),
@@ -159,6 +165,7 @@ final class CSVTests: XCTestCase {
         XCTAssertEqual(values["device"], "iphone17-1")
         XCTAssertEqual(values["test"], "repeat")
         XCTAssertEqual(values["black"], "528.0")
+        XCTAssertEqual(values["aperture"], "2.8")
         XCTAssertEqual(values["sd_b"], "0.01")
         XCTAssertEqual(values["role"], "white")
     }

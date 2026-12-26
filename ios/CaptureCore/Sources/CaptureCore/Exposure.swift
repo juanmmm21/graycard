@@ -36,3 +36,14 @@ public struct Exposure: Equatable, Sendable {
         return next == self ? .tooBright : .retry(next)
     }
 }
+
+/// Apertura fija para los iPhone que pueden cambiarla.
+public enum Aperture {
+    /// Ni abierta del todo, que satura con pantallas claras, ni cerrada, que deja ver los píxeles.
+    public static let preferred: Float = 2.8
+
+    /// La preferida, dentro de lo que admite la lente.
+    public static func within(_ range: ClosedRange<Float>) -> Float {
+        min(max(preferred, range.lowerBound), range.upperBound)
+    }
+}

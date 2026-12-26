@@ -27,13 +27,15 @@ public struct FrameRecord: Equatable, Sendable {
     public let duration: Double
     public let iso: Double
     public let lensPosition: Double
+    /// Número f con el que se hizo la foto.
+    public let aperture: Double
     public let levels: SensorLevels
     public let statistics: RawStatistics
     public let thermalState: String
 
     public init(
         step: Step, frame: Int, time: Double, duration: Double, iso: Double, lensPosition: Double,
-        levels: SensorLevels, statistics: RawStatistics, thermalState: String
+        aperture: Double, levels: SensorLevels, statistics: RawStatistics, thermalState: String
     ) {
         self.step = step
         self.frame = frame
@@ -41,6 +43,7 @@ public struct FrameRecord: Equatable, Sendable {
         self.duration = duration
         self.iso = iso
         self.lensPosition = lensPosition
+        self.aperture = aperture
         self.levels = levels
         self.statistics = statistics
         self.thermalState = thermalState
@@ -50,7 +53,7 @@ public struct FrameRecord: Equatable, Sendable {
 public enum MeasurementCSV {
     static let columns = [
         "screen", "placement", "test", "device", "slot", "patch_r", "patch_g", "patch_b", "role",
-        "frame", "time_s", "duration_s", "iso", "lens", "black", "white", "r", "g1", "g2", "b",
+        "frame", "time_s", "duration_s", "iso", "lens", "aperture", "black", "white", "r", "g1", "g2", "b",
         "sd_r", "sd_g1", "sd_g2", "sd_b", "clipped", "thermal",
     ]
 
@@ -65,7 +68,8 @@ public enum MeasurementCSV {
         let channels = [s.red, s.green1, s.green2, s.blue]
         let black = frame.levels.black.reduce(0, +) / Double(frame.levels.black.count)
         let numbers: [Double] = [
-            frame.time, frame.duration, frame.iso, frame.lensPosition, black, frame.levels.white,
+            frame.time, frame.duration, frame.iso, frame.lensPosition, frame.aperture,
+            black, frame.levels.white,
         ]
         var fields: [String] = [
             run.screen, String(run.placement), run.test.rawValue, run.device,

@@ -106,6 +106,7 @@ final class MeasureModel {
                         FrameRecord(
                             step: step, frame: number, time: time, duration: sample.duration,
                             iso: sample.iso, lensPosition: sample.lensPosition,
+                            aperture: sample.aperture,
                             levels: sample.levels, statistics: sample.statistics,
                             thermalState: Self.thermalState))
                 }

@@ -9,9 +9,10 @@ struct RawSample: Sendable {
     let duration: Double
     let iso: Double
     let lensPosition: Double
+    let aperture: Double
 }
 
-/// Cámara principal con enfoque, ISO y exposición fijos, y solo en RAW Bayer.
+/// Cámara principal con enfoque, apertura, ISO y exposición fijos, y solo en RAW Bayer.
 actor CameraService {
     /// Infinito: a medio metro desenfoca la rejilla de píxeles y siempre es la misma posición.
     static let lensPosition: Float = 1
@@ -62,7 +63,7 @@ actor CameraService {
         return device.activeFormat.maxExposureDuration.seconds
     }
 
-    /// Fija la duración con el ISO al mínimo y espera a que la cámara la aplique.
+    /// Fija la duración con el ISO al mínimo y la apertura de siempre, y espera a que la cámara la aplique.
     func setExposure(seconds: Double) async throws {
         guard let device else { throw MeasureError.cameraNotReady }
         let format = device.activeFormat
@@ -70,7 +71,14 @@ actor CameraService {
         let duration = min(max(wanted, format.minExposureDuration), format.maxExposureDuration)
         try device.lockForConfiguration()
         defer { device.unlockForConfiguration() }
-        _ = await device.setExposureModeCustom(duration: duration, iso: format.minISO)
+        if #available(iOS 27.0, *), format.minLensAperture < format.maxLensAperture {
+            // Sin esto se queda la apertura que hubiera elegido el automático, distinta cada vez.
+            let aperture = Aperture.within(format.minLensAperture...format.maxLensAperture)
+            _ = await device.setExposureModeCustom(
+                lensAperture: aperture, duration: duration, iso: format.minISO)
+        } else {
+            _ = await device.setExposureModeCustom(duration: duration, iso: format.minISO)
+        }
     }
 
     func capture() async throws -> RawSample {
@@ -86,7 +94,8 @@ actor CameraService {
         let (statistics, levels) = try await reader.capture(with: output, settings: settings)
         return RawSample(
             statistics: statistics, levels: levels, duration: device.exposureDuration.seconds,
-            iso: Double(device.iso), lensPosition: Double(device.lensPosition))
+            iso: Double(device.iso), lensPosition: Double(device.lensPosition),
+            aperture: Double(device.lensAperture))
     }
 
     private func bayerFormat() -> OSType? {
